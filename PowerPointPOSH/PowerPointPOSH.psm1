@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     PowerPointPOSH — PowerShell PowerPoint Presentation Automation
 
@@ -44,8 +44,8 @@ $script:PPT_SLIDE_LAYOUT = @{
     textOverObject = 20; twoObjects = 29; twoObjectsAndText = 22
     twoObjectsOverText = 23; fourObjects = 24; verticalText = 25
     clipArtAndVerticalText = 26; verticalTitleAndText = 27
-    verticalTitleAndTextOverChart = 28; twoObjectsAndObject = 30
-    objectAndTwoObjects = 31; custom = 32; sectionHeader = 33
+    verticalTitleAndTextOverChart = 28; twoObjectsAndObject = 31
+    objectAndTwoObjects = 30; custom = 32; sectionHeader = 33
     comparison = 34; contentWithCaption = 35; pictureWithCaption = 36
 }
 
@@ -53,16 +53,16 @@ $script:PPT_SLIDE_LAYOUT = @{
 $script:PPT_SHAPE_TYPE = @{
     rectangle = 1; parallelogram = 2; trapezoid = 3; diamond = 4
     roundedRectangle = 5; octagon = 6; triangle = 7; rightTriangle = 8
-    oval = 9; hexagon = 10; cross = 11; star5 = 12
+    oval = 9; hexagon = 10; cross = 11; star5 = 92
     rightArrow = 33; leftArrow = 34; upArrow = 35; downArrow = 36
     leftRightArrow = 37; upDownArrow = 38; chevron = 52
     heart = 21; lightningBolt = 22; sun = 23; moon = 24
     smileyFace = 17; donut = 18; noSymbol = 19; cube = 14
     can = 13; foldedCorner = 16; bevel = 15
-    callout1 = 41; callout2 = 42; callout3 = 43; callout4 = 44
-    cloud = 179; frame = 158; plaque = 28; star4 = 187; star6 = 188
-    star8 = 58; star10 = 189; star12 = 190; star16 = 94; star24 = 95; star32 = 96
-    roundedRectangleCallout = 105; ovalCallout = 107
+    callout1 = 109; callout2 = 110; callout3 = 111; callout4 = 112
+    cloud = 179; frame = 158; plaque = 28; star4 = 91; star6 = 147
+    star8 = 93; star10 = 149; star12 = 150; star16 = 94; star24 = 95; star32 = 96
+    roundedRectangleCallout = 106; ovalCallout = 107
     cloudCallout = 108
 }
 
@@ -74,10 +74,10 @@ $script:PPT_ANIM_EFFECT = @{
     plus = 13; randomBars = 14; spiral = 15; split = 16
     stretch = 17; strips = 18; swivel = 19; wedge = 20
     wheel = 21; wipe = 22; zoom = 23; randomEffects = 24
-    boomerang = 25; bounce = 26; colorPulse = 27; colorWave = 28
-    colorBlend = 29; complementaryColor = 30; complementaryColor2 = 31
-    grow = 43; shrink = 44; spin = 49; transparency = 50
-    fadeOut = 63; float = 64; pinwheel = 72; wave = 82
+    boomerang = 25; bounce = 26; colorPulse = 27; colorWave = 69
+    colorBlend = 68; complementaryColor = 70; complementaryColor2 = 71
+    float = 30; grow = 59; shrink = 59; spin = 61; transparency = 62
+    fadeOut = 10; pinwheel = 33; wave = 82
 }
 
 # PpEntryEffect (slide transitions - common subset)
@@ -87,33 +87,33 @@ $script:PPT_TRANSITION = @{
     checkerboardDown = 1026; combHorizontal = 3847; combVertical = 3848
     coverDown = 1284; coverLeft = 1281; coverRight = 1283; coverUp = 1282
     cut = 257; cutThroughBlack = 258; dissolve = 1537
-    fade = 1793; fadeSmoothly = 3849; flashOnce = 3850
-    newsflash = 3851; plus = 3852; pushDown = 3853; pushLeft = 3854
-    pushRight = 3855; pushUp = 3856; random = 513
-    splitHorizontalIn = 3137; splitHorizontalOut = 3138
-    splitVerticalIn = 3139; splitVerticalOut = 3140
-    stripsDownLeft = 2050; stripsDownRight = 2051
-    stripsLeftDown = 2052; stripsLeftUp = 2053
-    stripsRightDown = 2054; stripsRightUp = 2055
-    stripsUpLeft = 2056; stripsUpRight = 2057
-    uncoverDown = 2564; uncoverLeft = 2561; uncoverRight = 2563; uncoverUp = 2562
-    wipeDown = 1796; wipeLeft = 1793; wipeRight = 1795; wipeUp = 1794
+    fade = 1793; fadeSmoothly = 3849; flashOnce = 3842
+    newsflash = 3850; plus = 3851; pushDown = 3852; pushLeft = 3853
+    pushRight = 3854; pushUp = 3855; random = 513
+    splitHorizontalIn = 3586; splitHorizontalOut = 3585
+    splitVerticalIn = 3588; splitVerticalOut = 3587
+    stripsDownLeft = 2563; stripsDownRight = 2564
+    stripsLeftDown = 2567; stripsLeftUp = 2565
+    stripsRightDown = 2568; stripsRightUp = 2566
+    stripsUpLeft = 2561; stripsUpRight = 2562
+    uncoverDown = 2052; uncoverLeft = 2049; uncoverRight = 2051; uncoverUp = 2050
+    wipeDown = 2820; wipeLeft = 2817; wipeRight = 2819; wipeUp = 2818
     appear = 3844; circleOut = 3845
 }
 
 # PpPlaceholderType
 $script:PPT_PLACEHOLDER = @{
     title = 1; body = 2; centerTitle = 3; subtitle = 4
-    dateTime = 6; slideNumber = 7; footer = 8; header = 9
-    object = 10; chart = 11; table = 12; clipArt = 13
-    orgChart = 14; media = 16; verticalBody = 17; verticalObject = 18
-    verticalTitle = 19; bitmap = 20; picture = 21
+    verticalTitle = 5; verticalBody = 6; object = 7; chart = 8
+    bitmap = 9; media = 10; orgChart = 11; table = 12
+    slideNumber = 13; header = 14; footer = 15; dateTime = 16
+    verticalObject = 17; picture = 18
 }
 
 # PpParagraphAlignment
 $script:PPT_ALIGN = @{
     left = 1; center = 2; right = 3; justify = 4; distribute = 5
-    justifyLow = 6; thaiDistribute = 7
+    thaiDistribute = 6; justifyLow = 7
 }
 
 # MsoFillType
@@ -126,13 +126,13 @@ $script:PPT_FILL_TYPE = @{
 $script:PPT_LINE_DASH = @{
     solid = 1; squareDot = 2; roundDot = 3; dash = 4
     dashDot = 5; dashDotDot = 6; longDash = 7; longDashDot = 8
-    longDashDotDot = 9; sysDash = 11; sysDot = 12; sysDashDot = 13
+    longDashDotDot = 9; sysDash = 10; sysDot = 11; sysDashDot = 12
 }
 
 # PpAlertLevel
 $script:PPT_ALERT_LEVEL = @{
-    none = 0   # ppAlertsNone
-    all  = 1   # ppAlertsAll
+    none = 1   # ppAlertsNone
+    all  = 2   # ppAlertsAll
 }
 
 # PpMediaType
@@ -141,12 +141,12 @@ $script:PPT_MEDIA_TYPE = @{
 }
 
 # PpSlideSizeType
+# widescreen is not a PpSlideSizeType member; Set-PowerPointPageSetup sets it as 960 x 540 points
 $script:PPT_SLIDE_SIZE = @{
-    onScreen = 1; letterPaper = 2; a4Paper = 5; slide35mm = 6
-    overhead = 7; banner = 8; custom = 9; ledgerPaper = 10
-    a3Paper = 11; b4ISOPaper = 12; b5ISOPaper = 13; b4JISPaper = 14
-    b5JISPaper = 15; hagakiCard = 16; onScreen16x9 = 17; onScreen16x10 = 18
-    widescreen = 32
+    onScreen = 1; letterPaper = 2; a4Paper = 3; slide35mm = 4
+    overhead = 5; banner = 6; custom = 7; ledgerPaper = 8
+    a3Paper = 9; b4ISOPaper = 10; b5ISOPaper = 11; b4JISPaper = 12
+    b5JISPaper = 13; hagakiCard = 14; onScreen16x9 = 15; onScreen16x10 = 16
 }
 
 # PpWindowState
@@ -158,7 +158,7 @@ $script:PPT_WINDOW_STATE = @{
 $script:PPT_PRINT_OUTPUT = @{
     slides = 1; twoSlideHandouts = 2; threeSlideHandouts = 3
     sixSlideHandouts = 4; notesPages = 5; outline = 6
-    fourSlideHandouts = 7; nineSlideHandouts = 8
+    fourSlideHandouts = 8; nineSlideHandouts = 9
 }
 
 # MsoZOrderCmd
@@ -176,12 +176,6 @@ $script:PPT_ALIGN_CMD = @{
 # MsoDistributeCmd
 $script:PPT_DISTRIBUTE = @{
     distributeHorizontally = 0; distributeVertically = 1
-}
-
-# PpFixedFormatType
-$script:PPT_FIXED_FORMAT = @{
-    pdf = 2   # ppFixedFormatTypePDF
-    xps = 1   # ppFixedFormatTypeXPS
 }
 
 # MsoTriState (for boolean-like COM props)
@@ -213,7 +207,7 @@ $script:PPT_ANIM_TYPE = @{
 
 # MsoTextOrientation
 $script:PPT_TEXT_ORIENTATION = @{
-    horizontal = 1; verticalFarEast = 6; vertical = 5
+    horizontal = 1; verticalFarEast = 4; vertical = 5
     upward = 2; downward = 3; mixed = -2
 }
 
@@ -222,9 +216,12 @@ $script:PPT_TEXT_ORIENTATION = @{
 # ═══════════════════════════════════════════════════════════════════════════
 
 $script:PowerPointSession = @{
-    App              = $null   # COM PowerPoint.Application object
-    PresentationPath = $null   # Currently open presentation path (resolved)
-    OwnsApp          = $false  # $true when we created the COM instance; controls Quit() on exit
+    App                = $null   # COM PowerPoint.Application object
+    PresentationPath   = $null   # Presentation this session works on (resolved)
+    OwnedPaths         = New-Object System.Collections.Generic.HashSet[string] -ArgumentList ([StringComparer]::OrdinalIgnoreCase)  # presentations this session opened; only these are ever closed by us
+    OwnsApp            = $false  # $true when we created the COM instance; controls Quit() on exit
+    PreviousAlerts     = $null   # DisplayAlerts of an adopted user instance, restored when we let go of it
+    AutomationSecurity = 3       # 3=ForceDisable (default safe), 2=ByUI, 1=Low (macros enabled)
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -245,19 +242,24 @@ foreach ($file in (Get-ChildItem -Path "$PSScriptRoot\Public\*.ps1" -ErrorAction
 # CLEANUP ON EXIT
 # ═══════════════════════════════════════════════════════════════════════════
 
+# Engine event actions run outside this module's scope and cannot see $script: state or private helpers,
+# so the release runs inside the module. Stop-PowerPointSession never discards unsaved work.
 Register-EngineEvent -SourceIdentifier PowerShell.Exiting -Action {
-    if ($null -ne $script:PowerPointSession -and $null -ne $script:PowerPointSession.App) {
-        # Only Quit if we created the instance
-        if ($script:PowerPointSession.OwnsApp) {
-            try { $script:PowerPointSession.App.DisplayAlerts = 0 } catch {}  # ppAlertsNone
-            try { $script:PowerPointSession.App.Quit() } catch {}
-        }
-        try { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($script:PowerPointSession.App) } catch {}
-        $script:PowerPointSession.App              = $null
-        $script:PowerPointSession.PresentationPath = $null
-        $script:PowerPointSession.OwnsApp          = $false
+    $module = Get-Module -Name PowerPointPOSH
+    if ($null -ne $module) {
+        $module.Invoke({ Stop-PowerPointSession }) | Out-Null
     }
-} | Out-Null
+}
+# Register-EngineEvent returns nothing, so take the newest PowerShell.Exiting subscription, which is the one just added.
+$script:ExitSubscriptionId = (Get-EventSubscriber -SourceIdentifier PowerShell.Exiting | Sort-Object SubscriptionId | Select-Object -Last 1).SubscriptionId
+
+# Remove-Module and Import-Module -Force release this instance the same way and drop its exit hook.
+$ExecutionContext.SessionState.Module.OnRemove = {
+    Stop-PowerPointSession
+    if ($null -ne $script:ExitSubscriptionId) {
+        Unregister-Event -SubscriptionId $script:ExitSubscriptionId -ErrorAction SilentlyContinue
+    }
+}
 
 # ═══════════════════════════════════════════════════════════════════════════
 # LOADED

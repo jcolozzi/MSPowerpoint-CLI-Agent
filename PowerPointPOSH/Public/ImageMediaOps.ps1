@@ -1,4 +1,4 @@
-# Public/ImageMediaOps.ps1 — Image, audio, video, and slide export operations
+﻿# Public/ImageMediaOps.ps1 — Image, audio, video, and slide export operations
 
 # ══════════════════════════════════════════════════════════════════════════
 # Add-PowerPointImage
@@ -41,7 +41,7 @@ function Add-PowerPointImage {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $resolved = [System.IO.Path]::GetFullPath($ImagePath)
@@ -117,7 +117,7 @@ function Add-PowerPointAudio {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $resolved = [System.IO.Path]::GetFullPath($AudioPath)
@@ -191,7 +191,7 @@ function Add-PowerPointVideo {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $resolved = [System.IO.Path]::GetFullPath($VideoPath)
@@ -249,7 +249,7 @@ function Get-PowerPointMedia {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -314,7 +314,7 @@ function Set-PowerPointMediaProperties {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -370,7 +370,7 @@ function Remove-PowerPointMedia {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -427,7 +427,7 @@ function Export-PowerPointSlideImage {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $resolvedFile = [System.IO.Path]::GetFullPath($FilePath)

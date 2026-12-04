@@ -1,4 +1,4 @@
-# Public/PrintOps.ps1 — Page setup and printing operations
+﻿# Public/PrintOps.ps1 — Page setup and printing operations
 
 function Set-PowerPointPageSetup {
     <#
@@ -37,14 +37,21 @@ function Set-PowerPointPageSetup {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Set-PowerPointPageSetup'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($PSCmdlet.ShouldProcess($pres.Name, 'Modify page setup')) {
         $ps = $pres.PageSetup
 
         if ($PSBoundParameters.ContainsKey('SlideSize')) {
-            $sizeValue = Resolve-EnumValue -Map $script:PPT_SLIDE_SIZE -Key $SlideSize
-            $ps.SlideSize = $sizeValue
+            if ($SlideSize -ieq 'widescreen') {
+                # PpSlideSizeType has no 16:9 member; widescreen is 13.333 x 7.5 in, i.e. 960 x 540 points.
+                $ps.SlideWidth  = 960
+                $ps.SlideHeight = 540
+            }
+            else {
+                $sizeValue = Resolve-EnumValue -Map $script:PPT_SLIDE_SIZE -Key $SlideSize
+                $ps.SlideSize = $sizeValue
+            }
         }
 
         if ($PSBoundParameters.ContainsKey('SlideWidth'))  { $ps.SlideWidth  = $SlideWidth }
@@ -55,14 +62,14 @@ function Set-PowerPointPageSetup {
         }
 
         if ($PSBoundParameters.ContainsKey('Orientation')) {
-            # msoOrientationPortrait = 1, msoOrientationLandscape = 2
-            $ps.SlideOrientation = if ($Orientation -eq 'landscape') { 2 } else { 1 }
+            # MsoOrientation: msoOrientationHorizontal = 1 (landscape), msoOrientationVertical = 2 (portrait)
+            $ps.SlideOrientation = if ($Orientation -eq 'landscape') { 1 } else { 2 }
         }
     }
 
     # Return current settings
     $ps = $pres.PageSetup
-    $orientName = if ($ps.SlideOrientation -eq 2) { 'landscape' } else { 'portrait' }
+    $orientName = if ($ps.SlideOrientation -eq 1) { 'landscape' } else { 'portrait' }
 
     $result = [ordered]@{
         status           = 'ok'
@@ -94,7 +101,7 @@ function Get-PowerPointPageSetup {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointPageSetup'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $ps = $pres.PageSetup
     $orientName      = if ($ps.SlideOrientation -eq 2) { 'landscape' } else { 'portrait' }
@@ -154,13 +161,13 @@ function Invoke-PowerPointPrint {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Invoke-PowerPointPrint'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($PSCmdlet.ShouldProcess($pres.Name, "Print presentation ($PrintRange)")) {
 
         if ($PSBoundParameters.ContainsKey('OutputType')) {
             $outputValue = Resolve-EnumValue -Map $script:PPT_PRINT_OUTPUT -Key $OutputType
-            $app.ActivePresentation.PrintOptions.OutputType = $outputValue
+            $pres.PrintOptions.OutputType = $outputValue
         }
 
         if ($PSBoundParameters.ContainsKey('Collate')) {

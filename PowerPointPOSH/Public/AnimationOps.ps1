@@ -1,4 +1,4 @@
-# Public/AnimationOps.ps1 — Animation operations
+﻿# Public/AnimationOps.ps1 — Animation operations
 
 # ══════════════════════════════════════════════════════════════════════════
 # Add-PowerPointAnimation
@@ -17,7 +17,7 @@ function Add-PowerPointAnimation {
     .PARAMETER ShapeIndex
         1-based index of the shape to animate.
     .PARAMETER EffectId
-        Animation effect key (e.g. 'fadeIn', 'flyIn'). Resolved via PPT_ANIM_EFFECT map.
+        Animation effect key (e.g. 'fadeIn', 'flyIn'). 'fadeOut' is the Fade effect set to exit. Resolved via PPT_ANIM_EFFECT map.
     .PARAMETER Duration
         Animation duration in seconds. Default 1.
     .PARAMETER Delay
@@ -47,7 +47,7 @@ function Add-PowerPointAnimation {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $shape       = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
@@ -57,6 +57,7 @@ function Add-PowerPointAnimation {
     if (-not $PSCmdlet.ShouldProcess("Slide $SlideIndex, Shape '$($shape.Name)'", "Add animation '$EffectId'")) { return }
 
     $effect = $slide.TimeLine.MainSequence.AddEffect($shape, $effectValue)
+    if ($EffectId -ieq 'fadeOut') { $effect.Exit = -1 }   # the Fade effect, applied on exit
     $effect.Timing.Duration         = $Duration
     $effect.Timing.TriggerDelayTime = $Delay
     $effect.Timing.TriggerType      = $triggerValue
@@ -103,7 +104,7 @@ function Get-PowerPointAnimation {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $getEffectInfo = {
@@ -163,7 +164,7 @@ function Remove-PowerPointAnimation {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     if (-not $PSCmdlet.ShouldProcess("Slide $SlideIndex, Effect $EffectIndex", 'Remove animation')) { return }
@@ -221,7 +222,7 @@ function Set-PowerPointAnimationTiming {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $effect = $slide.TimeLine.MainSequence.Item($EffectIndex)
@@ -271,18 +272,13 @@ function Set-PowerPointAnimationOrder {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     if (-not $PSCmdlet.ShouldProcess("Slide $SlideIndex, Effect $EffectIndex → $NewIndex", 'Reorder animation')) { return }
 
     $effect = $slide.TimeLine.MainSequence.Item($EffectIndex)
-    if ($NewIndex -lt $EffectIndex) {
-        $effect.MoveBefore($NewIndex)
-    }
-    else {
-        $effect.MoveAfter($NewIndex)
-    }
+    $effect.MoveTo($NewIndex)
 
     $result = [ordered]@{ status = 'reordered'; fromIndex = $EffectIndex; toIndex = $NewIndex }
     Format-PowerPointOutput -Data $result -AsJson:$AsJson
@@ -314,7 +310,7 @@ function Clear-PowerPointAnimations {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $seq   = $slide.TimeLine.MainSequence
@@ -370,7 +366,7 @@ function Copy-PowerPointAnimation {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     # Read source effect properties
     $srcSlide  = $pres.Slides.Item($SlideIndex)

@@ -1,4 +1,4 @@
-# Public/FormattingOps.ps1 — Shape fill, line, shadow, effect, and positioning operations
+﻿# Public/FormattingOps.ps1 — Shape fill, line, shadow, effect, and positioning operations
 
 # ══════════════════════════════════════════════════════════════════════════
 # Set-PowerPointShapeFill
@@ -49,7 +49,7 @@ function Set-PowerPointShapeFill {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -153,7 +153,7 @@ function Set-PowerPointShapeLine {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -223,7 +223,7 @@ function Set-PowerPointShapeShadow {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -293,7 +293,7 @@ function Set-PowerPointShapeEffect {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -362,7 +362,7 @@ function Set-PowerPointThemeColor {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -421,7 +421,7 @@ function Set-PowerPointShapeSize {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -482,7 +482,7 @@ function Set-PowerPointShapePosition {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 

@@ -1,4 +1,81 @@
-# Public/ChartOps.ps1 — Chart manipulation operations
+﻿# Public/ChartOps.ps1 — Chart manipulation operations
+
+# ══════════════════════════════════════════════════════════════════════════
+# Chart data workbook helpers
+# ══════════════════════════════════════════════════════════════════════════
+
+function Open-ChartDataWorkbook {
+    <#
+    .SYNOPSIS
+        Open a chart's data workbook and return it. Close it with Close-ChartDataWorkbook.
+    #>
+    param([Parameter(Mandatory)]$Chart)
+
+    $chartData = $Chart.ChartData
+    try {
+        $chartData.ActivateChartDataWindow()
+    } catch {
+        $chartData.Activate()
+    }
+    # The workbook can appear a moment after activation, so wait for it rather than returning null.
+    for ($attempt = 0; $attempt -lt 40; $attempt++) {
+        $wb = $null
+        try { $wb = $chartData.Workbook } catch { $wb = $null }
+        if ($null -ne $wb) { return $wb }
+        Start-Sleep -Milliseconds 250
+    }
+    throw 'The chart data workbook did not open.'
+}
+
+function Close-ChartDataWorkbook {
+    <#
+    .SYNOPSIS
+        Close a chart data workbook opened by Open-ChartDataWorkbook.
+    #>
+    param($Workbook)
+    if ($null -eq $Workbook) { return }
+    try { $Workbook.Close($false) } catch { Write-Verbose "Could not close the chart data workbook: $_" }
+}
+
+function Set-ChartCellValue {
+    <#
+    .SYNOPSIS
+        Write one cell of a chart data workbook.
+    #>
+    param($Worksheet, [int]$Row, [int]$Column, $Value)
+    # Set through IDispatch: PowerShell's property setter fails on mixed text and number writes to this workbook.
+    $cell = $Worksheet.Cells.Item($Row, $Column)
+    $null = [System.__ComObject].InvokeMember('Value2', [System.Reflection.BindingFlags]::SetProperty, $null, $cell, [object[]]@($Value))
+}
+
+function Wait-ChartData {
+    <#
+    .SYNOPSIS
+        Wait until a chart shows the given categories and values. Throws after 5 seconds.
+    #>
+    param($Slide, [string]$ShapeName, [string[]]$Categories, [double[]]$Values)
+    $expected = $Categories -join '|'
+    $deadline = [DateTime]::UtcNow.AddSeconds(5)
+    $seen = 'no series'
+    do {
+        try {
+            $chart = $Slide.Shapes.Item($ShapeName).Chart
+            if ($null -ne $chart -and $chart.SeriesCollection().Count -eq 1) {
+                $series = $chart.SeriesCollection().Item(1)
+                $cats = @($series.XValues | ForEach-Object { [string]$_ })
+                $vals = @($series.Values | ForEach-Object { [double]$_ })
+                $seen = "categories=[$($cats -join ',')] values=[$($vals -join ',')]"
+                $same = (($cats -join '|') -eq $expected) -and ($vals.Count -eq $Values.Count)
+                for ($i = 0; $same -and $i -lt $vals.Count; $i++) { $same = ($vals[$i] -eq $Values[$i]) }
+                if ($same) { return }
+            }
+        } catch {
+            $seen = "read error: $($_.Exception.Message)"
+        }
+        Start-Sleep -Milliseconds 200
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw "The chart '$ShapeName' did not pick up the new data (last seen: $seen)."
+}
 
 # ══════════════════════════════════════════════════════════════════════════
 # Add-PowerPointChart
@@ -43,7 +120,7 @@ function Add-PowerPointChart {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $chartTypeMap = @{
@@ -66,6 +143,12 @@ function Add-PowerPointChart {
     if (-not $PSCmdlet.ShouldProcess("Slide $SlideIndex", "Add $ChartType chart")) { return }
 
     $shape = $slide.Shapes.AddChart2(-1, $chartTypeValue, $Left, $Top, $Width, $Height)
+    # AddChart2 leaves the new chart's data grid open, which blocks editing any other chart. Close it now.
+    try {
+        Close-ChartDataWorkbook -Workbook (Open-ChartDataWorkbook -Chart $shape.Chart)
+    } catch {
+        Write-Verbose "Could not close the new chart's data grid: $_"
+    }
 
     $result = [ordered]@{
         status    = 'added'
@@ -107,7 +190,7 @@ function Get-PowerPointChart {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -177,7 +260,7 @@ function Set-PowerPointChart {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -273,7 +356,7 @@ function Set-PowerPointChartData {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -285,25 +368,54 @@ function Set-PowerPointChartData {
         $PSCmdlet.ThrowTerminatingError($er)
     }
 
+    if ($Categories.Count -ne $Values.Count) {
+        throw "Categories ($($Categories.Count)) and Values ($($Values.Count)) must have the same number of items."
+    }
+
     $target = if ($ShapeName) { $ShapeName } else { "index $ShapeIndex" }
     if (-not $PSCmdlet.ShouldProcess("Chart '$target' on slide $SlideIndex", "Set chart data")) { return }
 
-    $chart = $shape.Chart
-    $chart.ChartData.Activate()
-    $wb = $chart.ChartData.Workbook
-    $ws = $wb.Worksheets(1)
+    # The chart takes the new values only while its data is open. Retry (reopen, then rewrite) if it does not pick them up.
+    $done = $false
+    for ($attempt = 1; -not $done; $attempt++) {
+        $wb = $null
+        try {
+            try {
+                $wb = Open-ChartDataWorkbook -Chart $shape.Chart
+            } catch {
+                throw "Could not open the data for chart '$target': $($_.Exception.Message)"
+            }
+            if ($attempt -ne 2) {
+                $ws = $wb.Worksheets.Item(1)
+                $last = $Categories.Count + 1
+                # Clear the sample data first so no sample rows or series stay in the chart.
+                $null = $ws.Range("A1:D$([Math]::Max(5, $last))").ClearContents()
 
-    try {
-        # Write series header
-        $ws.Cells(1, 2).Value2 = $SeriesName
+                Set-ChartCellValue -Worksheet $ws -Row 1 -Column 2 -Value $SeriesName
+                for ($i = 0; $i -lt $Categories.Count; $i++) {
+                    Set-ChartCellValue -Worksheet $ws -Row ($i + 2) -Column 1 -Value $Categories[$i]
+                    Set-ChartCellValue -Worksheet $ws -Row ($i + 2) -Column 2 -Value $Values[$i]
+                }
 
-        # Write categories and values
-        for ($i = 0; $i -lt $Categories.Count; $i++) {
-            $ws.Cells($i + 2, 1).Value2 = $Categories[$i]
-            $ws.Cells($i + 2, 2).Value2 = $Values[$i]
+                if ($ws.ListObjects.Count -gt 0) {
+                    $ws.ListObjects.Item(1).Resize($ws.Range("A1:B$last"))
+                }
+                $source = "='$($ws.Name)'!`$A`$1:`$B`$$last"
+                for ($retry = 1; ; $retry++) {
+                    # PowerPoint can briefly report no chart while the data is open, so retry.
+                    try { $slide.Shapes.Item($shape.Name).Chart.SetSourceData($source, 2); break }
+                    catch { if ($retry -ge 10) { throw }; Start-Sleep -Milliseconds 200 }
+                }
+            }
+            Wait-ChartData -Slide $slide -ShapeName $shape.Name -Categories $Categories -Values $Values
+            $done = $true
+        } catch {
+            if ($attempt -ge 3) { throw }
+        } finally {
+            Close-ChartDataWorkbook -Workbook $wb
+            $wb = $null
         }
-    } finally {
-        $wb.Close($false)
+        if (-not $done) { Start-Sleep -Seconds 1 }
     }
 
     $result = [ordered]@{
@@ -357,7 +469,7 @@ function Set-PowerPointChartSeries {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -432,7 +544,7 @@ function Export-PowerPointChart {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -445,7 +557,9 @@ function Export-PowerPointChart {
     }
 
     $resolvedFile = [System.IO.Path]::GetFullPath($FilePath)
-    $shape.Chart.Export($resolvedFile, $Format)
+    if ($shape.Chart.Export($resolvedFile, $Format) -eq $false) {
+        throw "Chart export failed for '$($shape.Name)' to '$resolvedFile'."
+    }
 
     $result = [ordered]@{
         status   = 'exported'

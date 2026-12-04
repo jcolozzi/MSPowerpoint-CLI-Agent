@@ -1,4 +1,4 @@
-# Public/SectionOps.ps1 — Section operations: get, add, remove, rename, move
+﻿# Public/SectionOps.ps1 — Section operations: get, add, remove, rename, move
 
 function Get-PowerPointSection {
     <#
@@ -19,7 +19,7 @@ function Get-PowerPointSection {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointSection'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $sp = $pres.SectionProperties
     $sections = @()
@@ -65,7 +65,7 @@ function New-PowerPointSection {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'New-PowerPointSection'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($PSCmdlet.ShouldProcess($pres.Name, "Add section '$Name' at slide $FirstSlideIndex")) {
         $sectionIndex = $pres.SectionProperties.AddSection($FirstSlideIndex, $Name)
@@ -105,7 +105,7 @@ function Remove-PowerPointSection {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Remove-PowerPointSection'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $sectionName = try { $pres.SectionProperties.Name($SectionIndex) } catch { "Section $SectionIndex" }
 
@@ -144,7 +144,7 @@ function Rename-PowerPointSection {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Rename-PowerPointSection'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $oldName = try { $pres.SectionProperties.Name($SectionIndex) } catch { "Section $SectionIndex" }
 
@@ -183,7 +183,7 @@ function Move-PowerPointSection {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Move-PowerPointSection'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $sectionName = try { $pres.SectionProperties.Name($SectionIndex) } catch { "Section $SectionIndex" }
 

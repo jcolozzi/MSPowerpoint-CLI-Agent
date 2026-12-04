@@ -1,4 +1,4 @@
-# Public/SmartArtOps.ps1 — SmartArt manipulation operations
+﻿# Public/SmartArtOps.ps1 — SmartArt manipulation operations
 
 # ══════════════════════════════════════════════════════════════════════════
 # Add-PowerPointSmartArt
@@ -41,7 +41,7 @@ function Add-PowerPointSmartArt {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $layout  = $null
@@ -100,7 +100,7 @@ function Get-PowerPointSmartArt {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -167,7 +167,7 @@ function Set-PowerPointSmartArtLayout {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -243,7 +243,7 @@ function Set-PowerPointSmartArtNode {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 

@@ -1,4 +1,4 @@
-# Public/MetadataOps.ps1 — Document properties, comments, and tags
+﻿# Public/MetadataOps.ps1 — Document properties, comments, and tags
 
 function Get-PowerPointDocumentProperty {
     <#
@@ -24,7 +24,7 @@ function Get-PowerPointDocumentProperty {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointDocumentProperty'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $builtIn = $pres.BuiltInDocumentProperties
 
@@ -87,7 +87,7 @@ function Set-PowerPointDocumentProperty {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Set-PowerPointDocumentProperty'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($PSCmdlet.ShouldProcess("$PropertyName = '$Value'", 'Set document property')) {
         $pres.BuiltInDocumentProperties.Item($PropertyName).Value = $Value
@@ -125,7 +125,7 @@ function Get-PowerPointComment {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointComment'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $getComments = {
         param($slide)
@@ -204,7 +204,7 @@ function Add-PowerPointComment {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Add-PowerPointComment'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if (-not $PSBoundParameters.ContainsKey('Author')) {
         $Author = $env:USERNAME
@@ -252,7 +252,7 @@ function Remove-PowerPointComment {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Remove-PowerPointComment'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $slide = $pres.Slides.Item($SlideIndex)
 
@@ -290,7 +290,7 @@ function Get-PowerPointTag {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointTag'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $obj = if ($PSBoundParameters.ContainsKey('SlideIndex')) {
         $pres.Slides.Item($SlideIndex)
@@ -345,7 +345,7 @@ function Set-PowerPointTag {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Set-PowerPointTag'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $obj = if ($PSBoundParameters.ContainsKey('SlideIndex')) {
         $pres.Slides.Item($SlideIndex)

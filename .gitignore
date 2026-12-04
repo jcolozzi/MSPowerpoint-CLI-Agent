@@ -1,0 +1,27 @@
+# PowerPoint presentations, templates, backups, and exports (protect against accidental data/PHI commits)
+*.pptx
+*.pptm
+*.ppt
+*.potx
+*.potm
+*.ppsx
+*.ppsm
+*.pdf
+*.mp4
+*.wmv
+*.png
+*.jpg
+~$*.ppt*
+
+# Local logs, tasks, and scratch files
+logs/
+tasks/
+*.ps1xml.bak
+RUBBER_DUCK.md
+todo.md
+
+# OS & editor junk
+Thumbs.db
+.DS_Store
+.vscode/*
+!.vscode/settings.json

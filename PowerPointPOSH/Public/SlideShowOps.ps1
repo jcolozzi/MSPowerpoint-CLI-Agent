@@ -1,4 +1,4 @@
-# Public/SlideShowOps.ps1 — Slide show operations
+﻿# Public/SlideShowOps.ps1 — Slide show operations
 
 # ══════════════════════════════════════════════════════════════════════════
 # Start-PowerPointSlideShow
@@ -40,7 +40,7 @@ function Start-PowerPointSlideShow {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     if (-not $EndSlide) { $EndSlide = $pres.Slides.Count }
 
@@ -143,7 +143,7 @@ function Set-PowerPointSlideShowSettings {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     if (-not $PSCmdlet.ShouldProcess('SlideShowSettings', 'Update settings')) { return }
 
@@ -287,7 +287,7 @@ function Set-PowerPointPresenterView {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     $triState = if ($Enabled) { -1 } else { 0 }   # msoTrue / msoFalse
 

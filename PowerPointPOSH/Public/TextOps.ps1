@@ -1,4 +1,4 @@
-# Public/TextOps.ps1 — Text content and formatting operations
+﻿# Public/TextOps.ps1 — Text content and formatting operations
 
 # ══════════════════════════════════════════════════════════════════════════
 # Get-PowerPointText
@@ -32,7 +32,7 @@ function Get-PowerPointText {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -94,7 +94,7 @@ function Set-PowerPointText {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -164,7 +164,7 @@ function Format-PowerPointTextFont {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -237,7 +237,7 @@ function Format-PowerPointTextParagraph {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -249,9 +249,10 @@ function Format-PowerPointTextParagraph {
     $changed   = @()
 
     if ($PSBoundParameters.ContainsKey('Alignment'))   { $paraFmt.Alignment   = Resolve-EnumValue -Map $script:PPT_ALIGN -Key $Alignment; $changed += 'Alignment' }
-    if ($PSBoundParameters.ContainsKey('SpaceBefore')) { $paraFmt.SpaceBefore = $SpaceBefore; $changed += 'SpaceBefore' }
-    if ($PSBoundParameters.ContainsKey('SpaceAfter'))  { $paraFmt.SpaceAfter  = $SpaceAfter;  $changed += 'SpaceAfter' }
-    if ($PSBoundParameters.ContainsKey('SpaceWithin')) { $paraFmt.SpaceWithin = $SpaceWithin; $changed += 'SpaceWithin' }
+    # Spacing units come from the LineRule properties: points for SpaceBefore/SpaceAfter, lines (a multiplier) for SpaceWithin.
+    if ($PSBoundParameters.ContainsKey('SpaceBefore')) { $paraFmt.LineRuleBefore = 0;  $paraFmt.SpaceBefore = $SpaceBefore; $changed += 'SpaceBefore' }
+    if ($PSBoundParameters.ContainsKey('SpaceAfter'))  { $paraFmt.LineRuleAfter  = 0;  $paraFmt.SpaceAfter  = $SpaceAfter;  $changed += 'SpaceAfter' }
+    if ($PSBoundParameters.ContainsKey('SpaceWithin')) { $paraFmt.LineRuleWithin = -1; $paraFmt.SpaceWithin = $SpaceWithin; $changed += 'SpaceWithin' }
     if ($PSBoundParameters.ContainsKey('IndentLevel')) { $textRange.IndentLevel = $IndentLevel; $changed += 'IndentLevel' }
 
     $result = [ordered]@{
@@ -303,7 +304,7 @@ function Add-PowerPointBullet {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -361,7 +362,7 @@ function Find-PowerPointText {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app  = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     $result = @()
     foreach ($slide in $pres.Slides) {
@@ -371,7 +372,7 @@ function Find-PowerPointText {
             if (-not $hasText) { continue }
 
             $text = $s.TextFrame.TextRange.Text
-            if ($text -like "*$SearchText*") {
+            if ($text.IndexOf($SearchText, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
                 $matchCount  = ([regex]::Matches($text, [regex]::Escape($SearchText), 'IgnoreCase')).Count
                 $displayText = if ($text.Length -gt 100) { $text.Substring(0, 100) + '...' } else { $text }
                 $result += [ordered]@{
@@ -419,7 +420,7 @@ function Set-PowerPointTextReplace {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app  = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     if (-not $PSCmdlet.ShouldProcess("All slides", "Replace '$FindText' with '$ReplaceText'")) { return }
 
@@ -476,7 +477,7 @@ function Get-PowerPointTextAll {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app  = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     $result = @()
     foreach ($slide in $pres.Slides) {

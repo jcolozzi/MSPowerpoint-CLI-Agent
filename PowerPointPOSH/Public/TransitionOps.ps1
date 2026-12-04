@@ -1,4 +1,4 @@
-# Public/TransitionOps.ps1 — Slide transition operations
+﻿# Public/TransitionOps.ps1 — Slide transition operations
 
 # ══════════════════════════════════════════════════════════════════════════
 # Set-PowerPointTransition
@@ -43,7 +43,7 @@ function Set-PowerPointTransition {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     $transValue = Resolve-EnumValue -Map $script:PPT_TRANSITION -Key $TransitionType
 
@@ -113,7 +113,7 @@ function Get-PowerPointTransition {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     # Reverse map: value → friendly name
     $reverseMap = @{}
@@ -178,7 +178,7 @@ function Remove-PowerPointTransition {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     if ($SlideIndex -ieq 'all') {
         $slides = @()
@@ -233,7 +233,7 @@ function Copy-PowerPointTransition {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     # Read source transition
     $srcTrans = $pres.Slides.Item($SourceSlideIndex).SlideShowTransition

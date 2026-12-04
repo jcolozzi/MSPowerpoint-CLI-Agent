@@ -1,4 +1,4 @@
-# Public/HyperlinkOps.ps1 — Hyperlink operations: add, get, remove
+﻿# Public/HyperlinkOps.ps1 — Hyperlink operations: add, get, remove
 
 function Add-PowerPointHyperlink {
     <#
@@ -39,7 +39,7 @@ function Add-PowerPointHyperlink {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Add-PowerPointHyperlink'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
@@ -86,7 +86,7 @@ function Get-PowerPointHyperlink {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointHyperlink'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $slide = $pres.Slides.Item($SlideIndex)
     $links = @()
@@ -144,7 +144,7 @@ function Remove-PowerPointHyperlink {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Remove-PowerPointHyperlink'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex

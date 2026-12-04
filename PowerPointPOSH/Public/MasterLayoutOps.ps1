@@ -1,4 +1,4 @@
-# Public/MasterLayoutOps.ps1 — Slide master, layout, and placeholder operations
+﻿# Public/MasterLayoutOps.ps1 — Slide master, layout, and placeholder operations
 
 function Get-PowerPointSlideMaster {
     <#
@@ -19,7 +19,7 @@ function Get-PowerPointSlideMaster {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointSlideMaster'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $masters = @()
     $idx = 0
@@ -71,7 +71,7 @@ function Get-PowerPointSlideLayout {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointSlideLayout'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $master  = $pres.Designs.Item($DesignIndex).SlideMaster
     $layouts = @()
@@ -120,7 +120,7 @@ function Set-PowerPointSlideMaster {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Set-PowerPointSlideMaster'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $slide  = $pres.Slides.Item($SlideIndex)
     $design = $pres.Designs.Item($DesignIndex)
@@ -162,7 +162,7 @@ function New-PowerPointCustomLayout {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'New-PowerPointCustomLayout'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $master = $pres.Designs.Item($DesignIndex).SlideMaster
     $layoutIndex = $null
@@ -203,7 +203,7 @@ function Get-PowerPointPlaceholder {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointPlaceholder'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $slide = $pres.Slides.Item($SlideIndex)
     $placeholders = @()

@@ -1,4 +1,4 @@
-# Public/SlideOps.ps1 — Slide operations: get, add, remove, copy, move, layout, notes, background, placeholders
+﻿# Public/SlideOps.ps1 — Slide operations: get, add, remove, copy, move, layout, notes, background, placeholders
 
 function Get-PowerPointSlide {
     <#
@@ -24,7 +24,7 @@ function Get-PowerPointSlide {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointSlide'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $getSlideInfo = {
         param($slide)
@@ -109,7 +109,7 @@ function New-PowerPointSlide {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'New-PowerPointSlide'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $layoutValue = Resolve-EnumValue -Map $script:PPT_SLIDE_LAYOUT -Key $Layout
 
@@ -149,7 +149,7 @@ function Remove-PowerPointSlide {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Remove-PowerPointSlide'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($SlideIndex -lt 1 -or $SlideIndex -gt $pres.Slides.Count) {
         $er = [System.Management.Automation.ErrorRecord]::new(
@@ -194,7 +194,7 @@ function Copy-PowerPointSlide {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Copy-PowerPointSlide'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($SlideIndex -lt 1 -or $SlideIndex -gt $pres.Slides.Count) {
         $er = [System.Management.Automation.ErrorRecord]::new(
@@ -243,7 +243,7 @@ function Move-PowerPointSlide {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Move-PowerPointSlide'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($SlideIndex -lt 1 -or $SlideIndex -gt $pres.Slides.Count) {
         $er = [System.Management.Automation.ErrorRecord]::new(
@@ -293,7 +293,7 @@ function Set-PowerPointSlideLayout {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Set-PowerPointSlideLayout'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($SlideIndex -lt 1 -or $SlideIndex -gt $pres.Slides.Count) {
         $er = [System.Management.Automation.ErrorRecord]::new(
@@ -338,7 +338,7 @@ function Get-PowerPointSlideNotes {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointSlideNotes'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($SlideIndex -lt 1 -or $SlideIndex -gt $pres.Slides.Count) {
         $er = [System.Management.Automation.ErrorRecord]::new(
@@ -387,7 +387,7 @@ function Set-PowerPointSlideNotes {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Set-PowerPointSlideNotes'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($SlideIndex -lt 1 -or $SlideIndex -gt $pres.Slides.Count) {
         $er = [System.Management.Automation.ErrorRecord]::new(
@@ -450,7 +450,7 @@ function Set-PowerPointSlideBackground {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Set-PowerPointSlideBackground'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($SlideIndex -lt 1 -or $SlideIndex -gt $pres.Slides.Count) {
         $er = [System.Management.Automation.ErrorRecord]::new(
@@ -472,6 +472,12 @@ function Set-PowerPointSlideBackground {
         }
         elseif ($Color -match '^\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*$') {
             $r = [int]$Matches[1]; $g = [int]$Matches[2]; $b = [int]$Matches[3]
+            if ($r -gt 255 -or $g -gt 255 -or $b -gt 255) {
+                $er = [System.Management.Automation.ErrorRecord]::new(
+                    [System.ArgumentException]::new("Color channels must be 0-255 in '$Color'."),
+                    'InvalidColorValue', [System.Management.Automation.ErrorCategory]::InvalidArgument, $Color)
+                $PSCmdlet.ThrowTerminatingError($er)
+            }
         }
         else {
             $er = [System.Management.Automation.ErrorRecord]::new(
@@ -536,7 +542,7 @@ function Get-PowerPointSlidePlaceholders {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Get-PowerPointSlidePlaceholders'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     if ($SlideIndex -lt 1 -or $SlideIndex -gt $pres.Slides.Count) {
         $er = [System.Management.Automation.ErrorRecord]::new(
@@ -567,7 +573,7 @@ function Get-PowerPointSlidePlaceholders {
         }
 
         $placeholders += [ordered]@{
-            index   = $ph.PlaceholderFormat.Type
+            index   = $ph.ZOrderPosition
             name    = $ph.Name
             type    = $typeName
             hasText = $hasText

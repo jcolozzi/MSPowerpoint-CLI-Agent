@@ -1,4 +1,4 @@
-# Public/ShapeOps.ps1 — Shape manipulation operations
+﻿# Public/ShapeOps.ps1 — Shape manipulation operations
 
 # ── Private helpers (visible to all dot-sourced files at runtime) ──────────
 
@@ -15,7 +15,11 @@ function ConvertFrom-RGBString {
     if ($parts.Count -ne 3) {
         throw "Invalid RGB format '$RGB'. Expected 'R,G,B' (e.g. '255,0,0')."
     }
-    return [int]$parts[0].Trim() + ([int]$parts[1].Trim() * 256) + ([int]$parts[2].Trim() * 65536)
+    $channels = @($parts | ForEach-Object { [int]$_.Trim() })
+    if (@($channels | Where-Object { $_ -lt 0 -or $_ -gt 255 }).Count -gt 0) {
+        throw "Invalid RGB value '$RGB'. Each channel must be 0-255."
+    }
+    return $channels[0] + ($channels[1] * 256) + ($channels[2] * 65536)
 }
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -50,7 +54,7 @@ function Get-PowerPointShape {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $getShapeInfo = {
@@ -131,7 +135,7 @@ function Add-PowerPointShape {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $typeValue = Resolve-EnumValue -Map $script:PPT_SHAPE_TYPE -Key $ShapeType
@@ -190,7 +194,7 @@ function Add-PowerPointTextBox {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     if (-not $PSCmdlet.ShouldProcess("Slide $SlideIndex", "Add text box")) { return }
@@ -257,7 +261,7 @@ function Add-PowerPointLine {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     if (-not $PSCmdlet.ShouldProcess("Slide $SlideIndex", "Add line")) { return }
@@ -310,7 +314,7 @@ function Remove-PowerPointShape {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -379,7 +383,7 @@ function Set-PowerPointShapeProperties {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -442,7 +446,7 @@ function Copy-PowerPointShape {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -494,7 +498,7 @@ function Group-PowerPointShapes {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $grouped = $slide.Shapes.Range($ShapeNames).Group()
@@ -539,7 +543,7 @@ function Ungroup-PowerPointShapes {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = $slide.Shapes.Item($ShapeName)
 
@@ -589,7 +593,7 @@ function Set-PowerPointShapeZOrder {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
     $shape = Get-SlideShape -Slide $slide -ShapeName $ShapeName -ShapeIndex $ShapeIndex
 
@@ -634,7 +638,7 @@ function Get-PowerPointShapeList {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $result = @()
@@ -691,7 +695,7 @@ function Find-PowerPointShape {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app  = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
 
     $typeValue = if ($ShapeType) { Resolve-EnumValue -Map $script:PPT_SHAPE_TYPE -Key $ShapeType } else { $null }
 
@@ -748,7 +752,7 @@ function Align-PowerPointShapes {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $cmdValue = Resolve-EnumValue -Map $script:PPT_ALIGN_CMD -Key $AlignCmd
@@ -797,7 +801,7 @@ function Distribute-PowerPointShapes {
 
     $resolvedPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName $MyInvocation.MyCommand.Name
     $app   = Connect-PowerPointPresentation -PresentationPath $resolvedPath
-    $pres  = $app.ActivePresentation
+    $pres  = Get-PowerPointPresentationObject -PresentationPath $resolvedPath
     $slide = $pres.Slides.Item($SlideIndex)
 
     $cmdValue = Resolve-EnumValue -Map $script:PPT_DISTRIBUTE -Key $DistributeCmd

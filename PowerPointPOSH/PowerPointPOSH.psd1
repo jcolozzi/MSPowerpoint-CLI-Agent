@@ -1,7 +1,7 @@
-@{
+﻿@{
     RootModule        = 'PowerPointPOSH.psm1'
     ModuleVersion     = '1.0.0'
-    GUID              = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
+    GUID                 = '4c9e2b71-8f3a-4d62-b1a5-7e94c03d8f22'
     Author            = 'PowerPointPOSH'
     Description       = 'PowerShell PowerPoint Presentation Automation via COM — 127 functions for presentation, slide, shape, text, table, chart, image/media, animation, transition, slideshow, formatting, export, master/layout, metadata, print, VBE, SmartArt, hyperlink, and section operations'
     PowerShellVersion = '5.1'

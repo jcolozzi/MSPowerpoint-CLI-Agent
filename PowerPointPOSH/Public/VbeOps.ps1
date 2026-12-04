@@ -1,4 +1,4 @@
-function Get-PowerPointVbaCode {
+﻿function Get-PowerPointVbaCode {
     <#
     .SYNOPSIS
         Reads VBA code from a specific module in the active PowerPoint presentation.
@@ -35,7 +35,7 @@ function Get-PowerPointVbaCode {
     }
 
     $app = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     try {
         $vbProj = $pres.VBProject
@@ -102,7 +102,7 @@ function Set-PowerPointVbaCode {
     }
 
     $app = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     try {
         $vbProj = $pres.VBProject
@@ -173,7 +173,7 @@ function Add-PowerPointVbaModule {
     }
 
     $app = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     try {
         $vbProj = $pres.VBProject
@@ -238,7 +238,7 @@ function Remove-PowerPointVbaModule {
     }
 
     $app = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     try {
         $vbProj = $pres.VBProject
@@ -294,7 +294,7 @@ function Get-PowerPointVbaModuleList {
     }
 
     $app = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     try {
         $vbProj = $pres.VBProject
@@ -368,7 +368,7 @@ function Find-PowerPointVbaCode {
     }
 
     $app = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     try {
         $vbProj = $pres.VBProject
@@ -387,7 +387,7 @@ function Find-PowerPointVbaCode {
         [System.StringComparison]::OrdinalIgnoreCase
     }
 
-    $matches = [System.Collections.Generic.List[object]]::new()
+    $foundHits = [System.Collections.Generic.List[object]]::new()
 
     foreach ($comp in $vbProj.VBComponents) {
         $mod = $comp.CodeModule
@@ -395,7 +395,7 @@ function Find-PowerPointVbaCode {
         for ($i = 1; $i -le $totalLines; $i++) {
             $lineText = $mod.Lines($i, 1)
             if ($lineText.IndexOf($SearchText, $comparison) -ge 0) {
-                $matches.Add([ordered]@{
+                $foundHits.Add([ordered]@{
                     moduleName = $comp.Name
                     lineNumber = $i
                     lineText   = $lineText
@@ -407,8 +407,8 @@ function Find-PowerPointVbaCode {
     $result = [ordered]@{
         status     = 'success'
         searchText = $SearchText
-        matchCount = $matches.Count
-        matches    = @($matches)
+        matchCount = $foundHits.Count
+        matches    = @($foundHits)
     }
     Format-PowerPointOutput -Data $result -AsJson:$AsJson
 }
@@ -454,8 +454,8 @@ function Invoke-PowerPointVbaMacro {
         $PSCmdlet.ThrowTerminatingError($er)
     }
 
-    $app = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $app = Connect-PowerPointPresentation -PresentationPath $PresentationPath -EnableMacros
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath -EnableMacros
 
     # Verify VBE access is available
     try {

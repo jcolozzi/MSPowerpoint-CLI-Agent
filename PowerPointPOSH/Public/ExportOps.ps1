@@ -1,4 +1,4 @@
-# Public/ExportOps.ps1 — Export and convert presentations: PDF, images, video, HTML, single slide, format conversion
+﻿# Public/ExportOps.ps1 — Export and convert presentations: PDF, images, video, HTML, single slide, format conversion
 
 function Export-PowerPointToPdf {
     <#
@@ -9,13 +9,11 @@ function Export-PowerPointToPdf {
     .PARAMETER FilePath
         Destination PDF file path.
     .PARAMETER Quality
-        PDF quality: 'standard' or 'minimum'. Default: 'standard'.
+        PDF quality. Only 'standard' is supported; 'minimum' throws. Default: 'standard'.
     .PARAMETER AsJson
         Return JSON string instead of PSCustomObject.
     .EXAMPLE
         Export-PowerPointToPdf -FilePath "C:\output\deck.pdf" -AsJson
-    .EXAMPLE
-        Export-PowerPointToPdf -FilePath "C:\output\deck.pdf" -Quality 'minimum'
     #>
     [CmdletBinding()]
     param(
@@ -28,7 +26,7 @@ function Export-PowerPointToPdf {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Export-PowerPointToPdf'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $FilePath = [System.IO.Path]::GetFullPath($FilePath)
     $dir = [System.IO.Path]::GetDirectoryName($FilePath)
@@ -36,11 +34,11 @@ function Export-PowerPointToPdf {
         $null = New-Item -Path $dir -ItemType Directory -Force
     }
 
-    $formatType = Resolve-EnumValue -Map $script:PPT_FIXED_FORMAT -Key 'pdf'
-    # PpFixedFormatIntent: 1 = ppFixedFormatIntentPrint, 2 = ppFixedFormatIntentScreen
-    $intent = if ($Quality -eq 'minimum') { 2 } else { 1 }
-
-    $pres.ExportAsFixedFormat($FilePath, $formatType, $intent)
+    if ($Quality -eq 'minimum') {
+        throw "Quality 'minimum' is not supported: this PowerPoint build rejects ExportAsFixedFormat from PowerShell, and SaveCopyAs writes standard quality only."
+    }
+    # ppSaveAsPDF = 32
+    $pres.SaveCopyAs($FilePath, 32)
 
     $result = [ordered]@{
         status   = 'ok'
@@ -83,7 +81,7 @@ function Export-PowerPointToImages {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Export-PowerPointToImages'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $OutputFolder = [System.IO.Path]::GetFullPath($OutputFolder)
     if (-not (Test-Path -LiteralPath $OutputFolder)) {
@@ -150,7 +148,7 @@ function Export-PowerPointToVideo {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Export-PowerPointToVideo'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $FilePath = [System.IO.Path]::GetFullPath($FilePath)
     $dir = [System.IO.Path]::GetDirectoryName($FilePath)
@@ -208,7 +206,7 @@ function Export-PowerPointToHtml {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Export-PowerPointToHtml'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $FilePath = [System.IO.Path]::GetFullPath($FilePath)
     $dir = [System.IO.Path]::GetDirectoryName($FilePath)
@@ -267,7 +265,7 @@ function Export-PowerPointSlide {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Export-PowerPointSlide'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $FilePath = [System.IO.Path]::GetFullPath($FilePath)
     $dir = [System.IO.Path]::GetDirectoryName($FilePath)
@@ -319,7 +317,7 @@ function Convert-PowerPointFormat {
 
     $PresentationPath = Resolve-SessionPresentationPath -PresentationPath $PresentationPath -CallerName 'Convert-PowerPointFormat'
     $app  = Connect-PowerPointPresentation -PresentationPath $PresentationPath
-    $pres = $app.ActivePresentation
+    $pres = Get-PowerPointPresentationObject -PresentationPath $PresentationPath
 
     $DestinationPath = [System.IO.Path]::GetFullPath($DestinationPath)
     $formatValue = Resolve-EnumValue -Map $script:PPT_FILE_FORMAT -Key $Format
